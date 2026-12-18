@@ -342,7 +342,7 @@ public class MovimientoJugador : MonoBehaviour
         }
 
         controlDatosJuego.GuardarResultado(false, 0);
-        SceneManager.LoadScene("FinNivel");
+        SceneManager.LoadScene("FinNivelPerdido");
         
         
     }
