@@ -24,10 +24,12 @@ public class ControlPowerUp : MonoBehaviour
             }
             Destroy(gameObject);
 
-            if (esUltimo)
-            {
-                jugador.Victoria();
-            }
+            // TEMPORAL: se quita la victoria al coger el ultimo orbe para probar la palanca.
+            // Cuando la palanca termine el nivel, la victoria se llamara desde ella.
+            // if (esUltimo)
+            // {
+            //     jugador.Victoria();
+            // }
         }
         else
         {
