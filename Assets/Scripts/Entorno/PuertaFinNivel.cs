@@ -3,6 +3,8 @@ using UnityEngine;
 
 // Puerta de fin de nivel. Empieza cerrada. Cuando el jugador mueve la palanca, espera unos segundos,
 // hace la animacion de apertura y se queda abierta para siempre.
+// Cuando esta abierta, si el jugador toca su zona de salida se acaba el nivel.
+[RequireComponent(typeof(BoxCollider2D))]
 public class PuertaFinNivel : MonoBehaviour
 {
     // ============================================================
@@ -59,6 +61,45 @@ public class PuertaFinNivel : MonoBehaviour
             yield return new WaitForSeconds(segundosPorFotograma);
         }
         // Se queda en el ultimo fotograma: abierta
+
+        // Solo ahora, con la puerta del todo abierta, se activa la zona de salida
+        abierta = true;
+        zonaSalida.enabled = true;
+    }
+
+    // ============================================================
+    // PARTE DE FINAL DE NIVEL
+    // La zona de salida es un collider trigger que ocupa la mitad del ancho y la mitad del alto de la puerta
+    // (centrado, para dejar bordes a los lados). Si el jugador lo toca con la puerta abierta, acaba el nivel.
+    // Mientras la puerta no esta abierta, el collider esta apagado.
+    // ============================================================
+    private BoxCollider2D zonaSalida;
+    private bool abierta;
+    private bool nivelAcabado;
+
+    private void OnTriggerEnter2D(Collider2D otro)
+    {
+        ComprobarSalida(otro);
+    }
+
+    // Por si el jugador ya estaba dentro de la zona cuando esta se activa
+    private void OnTriggerStay2D(Collider2D otro)
+    {
+        ComprobarSalida(otro);
+    }
+
+    private void ComprobarSalida(Collider2D otro)
+    {
+        if (!abierta || nivelAcabado || !otro.CompareTag("Player"))
+        {
+            return;
+        }
+
+        if (otro.TryGetComponent(out MovimientoJugador jugador))
+        {
+            nivelAcabado = true;
+            jugador.Victoria();   // guarda el resultado y carga la escena FinNivel
+        }
     }
 
     // ============================================================
@@ -67,6 +108,9 @@ public class PuertaFinNivel : MonoBehaviour
     private void Awake()
     {
         renderizador = GetComponent<SpriteRenderer>();
+        zonaSalida = GetComponent<BoxCollider2D>();
+        zonaSalida.isTrigger = true;
+        zonaSalida.enabled = false;   // apagada hasta que la puerta este abierta
     }
 
     private void OnEnable()

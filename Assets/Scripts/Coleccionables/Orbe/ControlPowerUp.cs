@@ -24,8 +24,8 @@ public class ControlPowerUp : MonoBehaviour
             }
             Destroy(gameObject);
 
-            // TEMPORAL: se quita la victoria al coger el ultimo orbe para probar la palanca.
-            // Cuando la palanca termine el nivel, la victoria se llamara desde ella.
+            // La victoria ya no se da al coger el ultimo orbe: ahora el nivel acaba al llegar a la puerta abierta
+            // (ver PuertaFinNivel). Al coger todos los orbes aparece la palanca.
             // if (esUltimo)
             // {
             //     jugador.Victoria();
