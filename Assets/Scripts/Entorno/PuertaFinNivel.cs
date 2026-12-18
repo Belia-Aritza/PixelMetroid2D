@@ -1,69 +1,101 @@
+using System.Collections;
 using UnityEngine;
 
-// Abre la puerta cuando el jugador se acerca y la cierra si se aleja.
-// Los fotogramas van de cerrada (0) a completamente abierta (ultimo).
+// Puerta de fin de nivel. Empieza cerrada. Cuando el jugador mueve la palanca, espera unos segundos,
+// hace la animacion de apertura y se queda abierta para siempre.
 public class PuertaFinNivel : MonoBehaviour
 {
-    [Header("Fotogramas (de cerrada a abierta)")]
-    [SerializeField] private Sprite[] fotogramas;
+    // ============================================================
+    // PARTE DE ACCION
+    // Escucha a la palanca y, tras una espera, ordena abrir la puerta.
+    // ============================================================
+    [Header("Accion")]
+    // Palanca que abre esta puerta
+    [SerializeField] private Palanca palanca;
+    // Segundos que tarda la puerta en reaccionar despues de mover la palanca
+    [SerializeField] private float retardoApertura = 3f;
 
-    [Header("Comportamiento")]
-    [SerializeField] private float distanciaApertura = 7f;
+    private bool abriendose;   // evita abrirla dos veces
+
+    private void AlActivarsePalanca()
+    {
+        if (abriendose)
+        {
+            return;
+        }
+
+        abriendose = true;
+        StartCoroutine(AbrirTrasRetardo());
+    }
+
+    private IEnumerator AbrirTrasRetardo()
+    {
+        yield return new WaitForSeconds(retardoApertura);
+        yield return AnimarApertura();
+    }
+
+    // ============================================================
+    // PARTE DE ANIMACION
+    // Cambia los fotogramas de cerrada a completamente abierta, una sola vez.
+    // ============================================================
+    [Header("Animacion")]
+    // De cerrada (0) a completamente abierta (ultimo)
+    [SerializeField] private Sprite[] fotogramas;
     [SerializeField] private float segundosPorFotograma = 0.12f;
 
     private SpriteRenderer renderizador;
-    private Transform jugador;
-    private int fotogramaActual;
-    private float temporizador;
 
+    private IEnumerator AnimarApertura()
+    {
+        if (fotogramas == null || fotogramas.Length == 0)
+        {
+            yield break;
+        }
+
+        // El primero es la puerta cerrada: se salta y se pasa por los demas hasta el ultimo (abierta)
+        for (int i = 1; i < fotogramas.Length; i++)
+        {
+            renderizador.sprite = fotogramas[i];
+            yield return new WaitForSeconds(segundosPorFotograma);
+        }
+        // Se queda en el ultimo fotograma: abierta
+    }
+
+    // ============================================================
+    // CICLO DE VIDA DE UNITY (une las partes)
+    // ============================================================
     private void Awake()
     {
         renderizador = GetComponent<SpriteRenderer>();
     }
 
+    private void OnEnable()
+    {
+        if (palanca != null)
+        {
+            palanca.alActivarse += AlActivarsePalanca;
+        }
+    }
+
     private void Start()
     {
-        MovimientoJugador movimiento = FindFirstObjectByType<MovimientoJugador>();
-        if (movimiento != null)
+        if (palanca == null)
         {
-            jugador = movimiento.transform;
+            Debug.LogWarning("PuertaFinNivel: asigna la palanca que abre la puerta", this);
         }
         else
         {
-            Debug.LogWarning("PuertaFinNivel: no se encontro al jugador en la escena", this);
+            // Por si el OnEnable se ejecuto antes de que existiera la palanca
+            palanca.alActivarse -= AlActivarsePalanca;
+            palanca.alActivarse += AlActivarsePalanca;
         }
     }
 
-    private void Update()
+    private void OnDisable()
     {
-        if (jugador == null || fotogramas == null || fotogramas.Length == 0)
+        if (palanca != null)
         {
-            return;
+            palanca.alActivarse -= AlActivarsePalanca;
         }
-
-        // Si el jugador esta cerca queremos el ultimo fotograma (abierta), si no el primero (cerrada)
-        float distancia = Vector2.Distance(transform.position, jugador.position);
-        int objetivo = distancia <= distanciaApertura ? fotogramas.Length - 1 : 0;
-
-        if (fotogramaActual == objetivo)
-        {
-            temporizador = 0f;
-            return;
-        }
-
-        // Avanza o retrocede un fotograma cada cierto tiempo para que se vea la animacion
-        temporizador += Time.deltaTime;
-        if (temporizador >= segundosPorFotograma)
-        {
-            temporizador = 0f;
-            fotogramaActual += fotogramaActual < objetivo ? 1 : -1;
-            renderizador.sprite = fotogramas[fotogramaActual];
-        }
-    }
-
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, distanciaApertura);
     }
 }
