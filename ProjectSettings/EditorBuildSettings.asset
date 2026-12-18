@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/FinNivel.unity
     guid: 9a1ffe0d977eaae3c8987a31d861fd22
   - enabled: 1
+    path: Assets/Scenes/FinNivelPerdido.unity
+    guid: 4a544cd8b1e165f57b8fd32001692491
+  - enabled: 1
     path: Assets/Scenes/Creditos.unity
     guid: cf5deac56bd108952b0b681df2ec4fff
   m_configObjects:

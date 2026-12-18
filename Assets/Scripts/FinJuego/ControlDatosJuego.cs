@@ -10,7 +10,6 @@ public class ControlDatosJuego : MonoBehaviour
 
     private void Awake()
     {
-        Instancia = this;
         if (Instancia != null && Instancia != this) {
             Destroy(gameObject);
             return;

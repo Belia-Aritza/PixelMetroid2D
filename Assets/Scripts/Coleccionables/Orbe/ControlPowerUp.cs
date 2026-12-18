@@ -24,10 +24,12 @@ public class ControlPowerUp : MonoBehaviour
             }
             Destroy(gameObject);
 
-            if (esUltimo)
-            {
-                jugador.Victoria();
-            }
+            // La victoria ya no se da al coger el ultimo orbe: ahora el nivel acaba al llegar a la puerta abierta
+            // (ver PuertaFinNivel). Al coger todos los orbes aparece la palanca.
+            // if (esUltimo)
+            // {
+            //     jugador.Victoria();
+            // }
         }
         else
         {
